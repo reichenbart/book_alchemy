@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Add book · Book Alchemy{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <h1>Add a book</h1>
+
+    {% if authors %}
+        <p class="lede">The cover is fetched automatically from the ISBN.</p>
+
+        <form class="form" method="post" action="{{ url_for('add_book') }}">
+            <div class="field">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" required autocomplete="off"
+                       value="{{ form.get('title', '') }}">
+            </div>
+
+            <div class="field">
+                <label for="author_id">Author</label>
+                <select id="author_id" name="author_id" required>
+                    <option value="">Choose an author</option>
+                    {% for author in authors %}
+                        <option value="{{ author.id }}"
+                                {% if form.get('author_id') == author.id|string %}selected{% endif %}>
+                            {{ author.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <p class="hint">Not in the list? <a href="{{ url_for('add_author') }}">Add the author first</a>.</p>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="isbn">ISBN</label>
+                    <input type="text" id="isbn" name="isbn" required inputmode="numeric"
+                           placeholder="978-0-451-52493-5" value="{{ form.get('isbn', '') }}">
+                </div>
+                <div class="field">
+                    <label for="publication_year">Publication year</label>
+                    <input type="number" id="publication_year" name="publication_year" min="0"
+                           value="{{ form.get('publication_year', '') }}">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="rating">Your rating <span class="optional">(optional)</span></label>
+                <select id="rating" name="rating">
+                    <option value="">Not rated yet</option>
+                    {% for n in range(10, 0, -1) %}
+                        <option value="{{ n }}" {% if form.get('rating') == n|string %}selected{% endif %}>{{ n }}/10</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Add book</button>
+        </form>
+    {% else %}
+        <div class="empty-state">
+            <p>Every book needs an author, and there are none yet.</p>
+            <p><a class="button-link" href="{{ url_for('add_author') }}">Add an author</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

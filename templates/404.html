@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Not found · Book Alchemy{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <h1>This page isn't on the shelf</h1>
+    <p>The book or author may have been deleted.</p>
+    <p><a class="button-link" href="{{ url_for('home') }}">Back to your library</a></p>
+</div>
+{% endblock %}

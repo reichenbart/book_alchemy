@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover, books_word %}
+
+{% block title %}{{ author.name }} · Book Alchemy{% endblock %}
+
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('home') }}">Library</a></p>
+
+<header class="author-head">
+    <h1>{{ author.name }}</h1>
+    <p class="lifespan">
+        {% if author.birth_date and author.date_of_death %}
+            {{ author.birth_date|nice_date }} – {{ author.date_of_death|nice_date }}
+        {% elif author.birth_date %}
+            Born {{ author.birth_date|nice_date }}
+        {% elif author.date_of_death %}
+            Died {{ author.date_of_death|nice_date }}
+        {% endif %}
+    </p>
+    <p class="author-count">{{ books_word(books|length) }} in your library</p>
+</header>
+
+{% if books %}
+    <ul class="shelf">
+        {% for book in books %}
+            <li>
+                <a class="shelf-spot" href="{{ url_for('book_detail', book_id=book.id) }}"
+                   aria-label="{{ book.title }} – details">{{ cover(book) }}</a>
+                <div class="slot-text">
+                    <h2 class="title"><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h2>
+                    {% if book.publication_year or book.rating %}
+                        <p class="facts">
+                            {% if book.publication_year %}<span>{{ book.publication_year }}</span>{% endif %}
+                            {% if book.rating %}<span class="rating-badge">Rated {{ book.rating }}/10</span>{% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="empty-state">
+        <p>No books by {{ author.name }} yet.</p>
+        <p><a class="button-link" href="{{ url_for('add_book', author_id=author.id) }}">Add a book by {{ author.name }}</a></p>
+    </div>
+{% endif %}
+
+<div class="danger-zone">
+    <form method="post" action="{{ url_for('delete_author', author_id=author.id) }}"
+          data-confirm="Delete {{ author.name }}{% if books %} and their {{ books_word(books|length) }}{% endif %}?">
+        <button type="submit" class="button-danger">Delete Author</button>
+    </form>
+    <p>Deletes {{ author.name }}{% if books %} and their {{ books_word(books|length) }}{% endif %} from your library.</p>
+</div>
+{% endblock %}

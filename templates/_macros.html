@@ -1,0 +1,15 @@
+{# Book cover from Open Library; falls back to a generated cloth binding. #}
+{% macro cover(book, size='M') -%}
+<span class="cover">
+    <img src="{{ book.cover_url(size) }}" alt="" loading="lazy"
+         onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+    <span class="cloth cloth-{{ book.id % 4 }}" hidden>
+        <span class="cloth-title">{{ book.title }}</span>
+        <span class="cloth-author">{{ book.author.name }}</span>
+    </span>
+</span>
+{%- endmacro %}
+
+{% macro books_word(n) -%}
+{{ n }} book{{ '' if n == 1 else 's' }}
+{%- endmacro %}

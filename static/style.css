@@ -1,0 +1,276 @@
+/* Book Alchemy – "reading room" design
+   One bold idea: the books stand on a continuous walnut shelf.
+   Everything around it stays quiet: library green, paper, brass for ratings. */
+
+:root {
+    --green: #1f3d34;        /* library lamp green – masthead, primary buttons */
+    --green-deep: #152b24;
+    --paper: #eceee8;        /* cool, slightly green paper */
+    --sheet: #f7f8f4;        /* raised surfaces: forms, recommendation */
+    --ink: #1b2420;
+    --muted: #56625c;
+    --rule: #c9cfc6;
+    --brass: #a87b22;        /* ratings, focus, active nav */
+    --brass-light: #e7d3a2;
+    --walnut: #5b3f2a;
+    --walnut-dark: #3f2b1c;
+    --danger: #9a2d2d;
+
+    --serif: "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+
+    --measure: 38rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 var(--serif);
+}
+
+a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { color: var(--brass); }
+
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; border-radius: 2px; }
+
+.visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link { position: absolute; left: -999px; top: .5rem; background: var(--sheet); padding: .5rem 1rem; z-index: 10; }
+.skip-link:focus { left: .5rem; }
+
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; letter-spacing: -.015em; }
+
+/* ---------------------------------------------------------- masthead --- */
+
+.masthead { background: var(--green); color: var(--paper); }
+.masthead-inner {
+    max-width: 72rem; margin: 0 auto; padding: 1.1rem 1.5rem;
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem;
+}
+.brand {
+    color: var(--paper); text-decoration: none;
+    font: italic 400 1.6rem/1 var(--serif); letter-spacing: -.01em;
+}
+.brand:hover { color: var(--brass-light); }
+.main-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font: 600 .9rem/1.4 var(--sans); }
+.main-nav a { color: #d6ddd7; text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+.main-nav a:hover { color: #fff; }
+.main-nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--brass); }
+
+/* ------------------------------------------------------- page chrome --- */
+
+.page { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+.colophon {
+    text-align: center; padding: 1.5rem; color: var(--muted);
+    font: .85rem/1.4 var(--sans); border-top: 1px solid var(--rule);
+}
+
+.flash {
+    font: .95rem/1.5 var(--sans);
+    padding: .8rem 1rem; margin: 0 0 1.75rem;
+    border-left: 4px solid var(--green); background: #dfe8e0;
+}
+.flash-error { border-left-color: var(--danger); background: #f3dfdc; }
+
+.breadcrumb { font: .9rem/1.4 var(--sans); margin: 0 0 1.25rem; }
+.breadcrumb a::before { content: "‹ "; }
+
+.lede { color: var(--muted); max-width: var(--measure); margin: .5rem 0 1.75rem; }
+.hint { font: .85rem/1.45 var(--sans); color: var(--muted); margin: .35rem 0 0; }
+.optional { font-weight: 400; color: var(--muted); }
+
+.empty-state { max-width: var(--measure); padding: 2rem 0; }
+.empty-state h1 { margin-bottom: .75rem; }
+.empty-state p { margin: 0 0 1rem; }
+
+/* ------------------------------------------------- buttons & inputs --- */
+
+button, .button-link {
+    display: inline-block; cursor: pointer;
+    font: 600 .92rem/1.2 var(--sans);
+    padding: .65rem 1.1rem; border: 0; border-radius: 3px;
+    background: var(--green); color: #fff; text-decoration: none;
+}
+button:hover, .button-link:hover { background: var(--green-deep); color: #fff; }
+
+.text-button, .text-link {
+    background: none; padding: .15rem 0; border-radius: 0;
+    font: 400 .82rem/1.4 var(--sans); color: var(--muted);
+    text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .2em;
+}
+.text-button:hover, .text-link:hover { background: none; color: var(--ink); text-decoration-color: currentColor; }
+.text-button-danger:hover { color: var(--danger); }
+
+.button-danger { background: none; color: var(--danger); border: 1px solid var(--danger); }
+.button-danger:hover { background: var(--danger); color: #fff; }
+
+input, select {
+    font: 400 1rem/1.4 var(--sans); color: var(--ink);
+    padding: .6rem .7rem; width: 100%;
+    background: #fff; border: 1px solid #b9c1b7; border-radius: 3px;
+}
+input:focus-visible, select:focus-visible { outline-offset: 0; }
+
+/* --------------------------------------------------- home & toolbar --- */
+
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1rem; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-family: var(--sans); }
+.toolbar input[type="search"] { width: 16rem; flex: 1 1 12rem; }
+.toolbar select { width: auto; }
+.sort-group { display: inline-flex; align-items: center; gap: .5rem; margin-left: .75rem; }
+.sort-label { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+
+.result-count { font: .9rem/1.4 var(--sans); color: var(--muted); margin: 0 0 1.5rem; }
+
+/* ------------------------------------------------------------ shelf ---
+   Slots sit edge to edge (column-gap: 0), so the walnut strip under each
+   cover joins up into one continuous shelf per row. */
+
+.shelf {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    column-gap: 0; row-gap: 2.75rem;
+}
+
+.shelf-spot {
+    display: flex; align-items: flex-end; justify-content: center;
+    height: 15rem; padding: 0 .9rem 16px;
+    background:
+        linear-gradient(to top,
+            var(--walnut-dark) 0 4px,
+            var(--walnut) 4px 13px,
+            #7a573b 13px 16px,
+            transparent 16px);
+    text-decoration: none;
+}
+.shelf-spot-large { height: 26rem; padding-inline: 1.5rem; }
+
+.cover { display: flex; align-items: flex-end; height: 100%; max-width: 100%; }
+.cover img {
+    display: block; max-height: 100%; max-width: 100%;
+    border-radius: 1px 3px 3px 1px;
+    box-shadow: 3px 0 0 rgba(0, 0, 0, .12), 6px 4px 10px rgba(0, 0, 0, .18);
+}
+
+/* Fallback when Open Library has no cover: a cloth binding */
+.cloth {
+    display: flex; flex-direction: column; justify-content: space-between;
+    width: 8.5rem; height: 92%; padding: 1rem .8rem;
+    color: #f1ead8; border-radius: 1px 3px 3px 1px;
+    box-shadow: inset 6px 0 0 rgba(0, 0, 0, .18), 6px 4px 10px rgba(0, 0, 0, .18);
+}
+.shelf-spot-large .cloth { width: 16rem; padding: 2rem 1.5rem; }
+.cloth-0 { background: #2d4a3f; }
+.cloth-1 { background: #6b352b; }
+.cloth-2 { background: #2b3c58; }
+.cloth-3 { background: #6e5f2f; }
+.cloth-title { font: 600 1rem/1.2 var(--serif); overflow-wrap: anywhere; }
+.shelf-spot-large .cloth-title { font-size: 1.6rem; }
+.cloth-author { font: .75rem/1.3 var(--sans); opacity: .85; border-top: 1px solid rgba(241, 234, 216, .4); padding-top: .4rem; }
+
+.slot-text { padding: .9rem .9rem 0; }
+.slot-text .title { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+.slot-text .title a { color: var(--ink); text-decoration: none; }
+.slot-text .title a:hover { color: var(--green); text-decoration: underline; }
+.slot-text .author { margin: .2rem 0 0; font-size: .95rem; font-style: italic; }
+.slot-text .author a { color: var(--muted); }
+.slot-text form { margin: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: .5rem 0 .25rem; font: .85rem/1.4 var(--sans); color: var(--muted); }
+.rating-badge { color: var(--brass); font-weight: 600; }
+
+/* ---------------------------------------------------- detail pages --- */
+
+.detail { display: grid; grid-template-columns: minmax(14rem, 22rem) 1fr; gap: 2.5rem 3.5rem; align-items: start; }
+.detail-title { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -.02em; max-width: 18ch; }
+.detail-byline { font-size: 1.25rem; font-style: italic; margin: .5rem 0 2rem; }
+
+.facts-list { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0 0 2rem; font-family: var(--sans); font-size: .95rem; }
+.facts-list dt { color: var(--muted); }
+.facts-list dd { margin: 0; }
+
+.rating-form fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.rating-form legend { font: 600 1.05rem/1.3 var(--serif); margin-bottom: .6rem; padding: 0; }
+
+.scale { display: grid; grid-template-columns: repeat(10, minmax(0, 2.6rem)); gap: 4px; }
+.scale-step { position: relative; cursor: pointer; }
+.scale-step input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.scale-step span {
+    display: block; text-align: center; padding: .5rem 0;
+    font: 600 .9rem/1 var(--sans); color: var(--muted);
+    background: var(--sheet); border: 1px solid var(--rule);
+}
+.scale-step:hover span { border-color: var(--brass); color: var(--ink); }
+.scale-step input:focus-visible + span { outline: 3px solid var(--brass); outline-offset: 2px; }
+/* fill the scale up to the chosen number */
+.scale-step:has(~ .scale-step input:checked) span,
+.scale-step input:checked + span { background: var(--brass-light); border-color: var(--brass); color: var(--ink); }
+.scale-step input:checked + span { background: var(--brass); color: #fff; }
+.scale-ends { display: flex; justify-content: space-between; max-width: calc(10 * 2.6rem + 36px); font: .78rem/1.4 var(--sans); color: var(--muted); margin-top: .35rem; }
+
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.detail-actions form { margin: 0; }
+
+.related { margin-top: 4rem; }
+.related h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 1.25rem; }
+.shelf-compact .shelf-spot { height: 12rem; }
+
+.author-head { margin-bottom: 2.5rem; }
+.lifespan { font-size: 1.15rem; font-style: italic; margin: .4rem 0 0; }
+.author-count { font: .9rem/1.4 var(--sans); color: var(--muted); margin: .3rem 0 0; }
+
+.danger-zone { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.danger-zone form, .danger-zone p { margin: 0; }
+.danger-zone p { font: .85rem/1.4 var(--sans); color: var(--muted); }
+
+/* ------------------------------------------------------------ forms --- */
+
+.form-page { max-width: var(--measure); }
+.form { background: var(--sheet); border: 1px solid var(--rule); padding: 1.75rem; display: grid; gap: 1.25rem; }
+.form button { justify-self: start; }
+.field label { display: block; font: 600 .9rem/1.4 var(--sans); margin-bottom: .35rem; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+/* --------------------------------------------------- recommendation --- */
+
+.recommend-page .hint { margin-bottom: 1.5rem; }
+.recommendation {
+    background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--brass);
+    padding: 1.75rem 2rem; margin: 0 0 1.75rem;
+}
+.rec-title { font-size: 2rem; font-weight: 700; letter-spacing: -.015em; }
+.rec-byline { font-style: italic; font-size: 1.15rem; margin: .3rem 0 1.25rem; }
+.rec-reason { margin: 0 0 1.5rem; }
+.recommendation h3 { font: 600 .95rem/1.4 var(--sans); margin-bottom: .4rem; }
+.rec-alternatives { margin: 0 0 1.5rem; padding-left: 1.2rem; }
+.rec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.rec-form { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.rec-form .hint { margin: 0; }
+
+/* ------------------------------------------------------- responsive --- */
+
+@media (max-width: 720px) {
+    .page { padding-top: 1.75rem; }
+    .detail { grid-template-columns: 1fr; }
+    .shelf-spot-large { height: 20rem; }
+    .field-row { grid-template-columns: 1fr; }
+    .toolbar input[type="search"] { width: 100%; }
+    .sort-group { margin-left: 0; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+    .shelf-spot { height: 12.5rem; padding-inline: .6rem; }
+    .recommendation { padding: 1.5rem; }
+}

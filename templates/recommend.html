@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import books_word %}
+
+{% block title %}What to read next · Book Alchemy{% endblock %}
+
+{% block content %}
+<div class="form-page recommend-page">
+    <h1>What to read next</h1>
+
+    {% if books %}
+        <p class="lede">
+            The AI (OpenAI) looks at the {{ books_word(books|length) }} in your library and your ratings,
+            then suggests one book you don't own yet.
+        </p>
+        {% if rated_count < books|length %}
+            <p class="hint">
+                You've rated {{ rated_count }} of {{ books_word(books|length) }}.
+                Rate more on each book's page to sharpen the suggestion.
+            </p>
+        {% endif %}
+
+        {% if error %}
+            <div class="flash flash-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if recommendation %}
+            <article class="recommendation" aria-live="polite">
+                <h2 class="rec-title">{{ recommendation.title }}</h2>
+                <p class="rec-byline">
+                    by {{ recommendation.author }}{% if recommendation.year %}, {{ recommendation.year }}{% endif %}
+                </p>
+                {% if recommendation.reason %}
+                    <p class="rec-reason">{{ recommendation.reason }}</p>
+                {% endif %}
+
+                {% if recommendation.alternatives %}
+                    <h3>Also worth a look</h3>
+                    <ul class="rec-alternatives">
+                        {% for alt in recommendation.alternatives %}
+                            <li><cite>{{ alt.title }}</cite> by {{ alt.author }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="rec-actions">
+                    {% if author_in_library %}
+                        <a class="button-link"
+                           href="{{ url_for('add_book', title=recommendation.title, author_id=author_in_library.id, publication_year=recommendation.year or '') }}">
+                            Add to my library</a>
+                    {% else %}
+                        <a class="button-link" href="{{ url_for('add_author', name=recommendation.author) }}">
+                            Add {{ recommendation.author }} to my library</a>
+                    {% endif %}
+                    <a class="text-link" target="_blank" rel="noopener"
+                       href="https://openlibrary.org/search?q={{ (recommendation.title ~ ' ' ~ recommendation.author)|urlencode }}">
+                        Find it on Open Library</a>
+                </div>
+            </article>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('recommend') }}" class="rec-form">
+            <button type="submit">{{ 'Suggest another book' if recommendation else 'Suggest a book' }}</button>
+            <span class="hint">Takes a few seconds.</span>
+        </form>
+    {% else %}
+        <div class="empty-state">
+            <p>The AI needs a few books from your library to know your taste.</p>
+            <p><a class="button-link" href="{{ url_for('add_book') }}">Add a book</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

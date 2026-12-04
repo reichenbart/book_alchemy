@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Add author · Book Alchemy{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <h1>Add an author</h1>
+    <p class="lede">Add the author first, then their books.</p>
+
+    <form class="form" method="post" action="{{ url_for('add_author') }}">
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required autocomplete="off"
+                   value="{{ form.get('name', '') }}">
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="birthdate">Birth date</label>
+                <input type="date" id="birthdate" name="birthdate" value="{{ form.get('birthdate', '') }}">
+            </div>
+            <div class="field">
+                <label for="date_of_death">Date of death</label>
+                <input type="date" id="date_of_death" name="date_of_death"
+                       value="{{ form.get('date_of_death', '') }}" aria-describedby="death-hint">
+                <p class="hint" id="death-hint">Leave empty if the author is alive.</p>
+            </div>
+        </div>
+
+        <button type="submit">Add author</button>
+    </form>
+</div>
+{% endblock %}

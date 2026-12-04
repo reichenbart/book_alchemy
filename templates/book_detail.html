@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover %}
+
+{% block title %}{{ book.title }} · Book Alchemy{% endblock %}
+
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('home') }}">Library</a></p>
+
+<article class="detail">
+    <div>
+        <div class="shelf-spot shelf-spot-large">{{ cover(book, 'L') }}</div>
+    </div>
+
+    <div>
+        <h1 class="detail-title">{{ book.title }}</h1>
+        <p class="detail-byline">
+            by <a href="{{ url_for('author_detail', author_id=book.author.id) }}">{{ book.author.name }}</a>
+        </p>
+
+        <dl class="facts-list">
+            {% if book.publication_year %}
+                <dt>Published</dt><dd>{{ book.publication_year }}</dd>
+            {% endif %}
+            <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
+            <dt>Your rating</dt>
+            <dd>{% if book.rating %}{{ book.rating }}/10{% else %}Not rated yet{% endif %}</dd>
+        </dl>
+
+        <form class="rating-form" method="post" action="{{ url_for('rate_book', book_id=book.id) }}">
+            <fieldset>
+                <legend>{{ 'Change your rating' if book.rating else 'Rate this book' }}</legend>
+                <div class="scale">
+                    {% for n in range(1, 11) %}
+                        <label class="scale-step">
+                            <input type="radio" name="rating" value="{{ n }}" required
+                                   {% if book.rating == n %}checked{% endif %}>
+                            <span>{{ n }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <div class="scale-ends" aria-hidden="true"><span>Not for me</span><span>Loved it</span></div>
+            </fieldset>
+            <button type="submit">Save rating</button>
+        </form>
+
+        <div class="detail-actions">
+            {% if book.rating %}
+                <form method="post" action="{{ url_for('rate_book', book_id=book.id) }}">
+                    <input type="hidden" name="rating" value="">
+                    <button type="submit" class="text-button">Remove rating</button>
+                </form>
+            {% endif %}
+            <a class="text-link" href="{{ book.openlibrary_url }}" target="_blank" rel="noopener">View on Open Library</a>
+            <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}"
+                  data-confirm="Delete “{{ book.title }}” from your library?">
+                <button type="submit" class="text-button text-button-danger">Delete Book</button>
+            </form>
+        </div>
+    </div>
+</article>
+
+{% if more_by_author %}
+    <section class="related">
+        <h2>More by {{ book.author.name }}</h2>
+        <ul class="shelf shelf-compact">
+            {% for other in more_by_author %}
+                <li>
+                    <a class="shelf-spot" href="{{ url_for('book_detail', book_id=other.id) }}"
+                       aria-label="{{ other.title }} – details">{{ cover(other) }}</a>
+                    <div class="slot-text">
+                        <h3 class="title"><a href="{{ url_for('book_detail', book_id=other.id) }}">{{ other.title }}</a></h3>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% endblock %}

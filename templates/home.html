@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover, books_word %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Your library</h1>
+
+    <form class="toolbar" method="get" action="{{ url_for('home') }}" role="search">
+        <label class="visually-hidden" for="q">Search</label>
+        <input type="search" name="q" id="q" value="{{ search }}"
+               placeholder="Title, author or ISBN">
+        <button type="submit">Search</button>
+
+        <span class="sort-group">
+            <label class="sort-label" for="sort">Sort by</label>
+            <select name="sort" id="sort" onchange="this.form.submit()">
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>Title</option>
+                <option value="author" {% if sort == 'author' %}selected{% endif %}>Author</option>
+                <option value="year" {% if sort == 'year' %}selected{% endif %}>Newest first</option>
+                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Your rating</option>
+            </select>
+        </span>
+    </form>
+</div>
+
+{% if books %}
+    <p class="result-count">
+        {% if search %}
+            {{ books_word(books|length) }} matching “{{ search }}”.
+            <a href="{{ url_for('home', sort=sort) }}">Show all books</a>
+        {% else %}
+            {{ books_word(books|length) }}
+        {% endif %}
+    </p>
+
+    <ul class="shelf">
+        {% for book in books %}
+            <li>
+                <a class="shelf-spot" href="{{ url_for('book_detail', book_id=book.id) }}"
+                   aria-label="{{ book.title }} – details">
+                    {{ cover(book) }}
+                </a>
+                <div class="slot-text">
+                    <h2 class="title">
+                        <a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a>
+                    </h2>
+                    <p class="author">
+                        <a href="{{ url_for('author_detail', author_id=book.author.id) }}">{{ book.author.name }}</a>
+                    </p>
+                    <form method="post" action="{{ url_for('delete_author', author_id=book.author.id) }}"
+                          data-confirm="Delete {{ book.author.name }} and their {{ books_word(book.author.books|length) }}?">
+                        <button type="submit" class="text-button">Delete Author</button>
+                    </form>
+
+                    {% if book.publication_year or book.rating %}
+                        <p class="facts">
+                            {% if book.publication_year %}<span>{{ book.publication_year }}</span>{% endif %}
+                            {% if book.rating %}<span class="rating-badge">Rated {{ book.rating }}/10</span>{% endif %}
+                        </p>
+                    {% endif %}
+
+                    <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}"
+                          data-confirm="Delete “{{ book.title }}” from your library?">
+                        <button type="submit" class="text-button text-button-danger">Delete Book</button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% elif search %}
+    <div class="empty-state">
+        <p>No books match “{{ search }}”. Check the spelling or try part of the title or the author's name.</p>
+        <p><a href="{{ url_for('home', sort=sort) }}">Show all books</a></p>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Your library is empty. Start by adding an author, then add their books.</p>
+        <p><a class="button-link" href="{{ url_for('add_author') }}">Add an author</a></p>
+    </div>
+{% endif %}
+{% endblock %}
